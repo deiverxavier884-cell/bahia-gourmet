@@ -1,0 +1,30 @@
+name: Importar fotos do site
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/importar-fotos.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fotos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar e verificar as fotos ilustrativas
+        run: |
+          set -eu
+          base='https://atw626dbxlawttkjc7nottu43q.content.toqi.life/v/2'
+          for nome in novo-almoco.jpg novo-buffet.jpg nova-pizza.jpg nova-carne.jpg; do
+            curl -fsSL "$base/$nome" -o "$nome"
+          done
+          printf '%s\n' 'ca4026c29c8f8db0f3d83c5965e38b71ef1db78259e0932327f348725b26e09c  novo-almoco.jpg' 'd2b9ffafd160dbc7498b34649bd6bb66651e57c3c497d3aac6611007f958fd3b  novo-buffet.jpg' '83dfe5c16dfe1dc8feef21e75666146f8a27caa4064b92cad1bbf2e32d184773  nova-pizza.jpg' 'cca10c3d8fa22aac0a37a1975395b66aa3bd4a9d2f033b33a02be038e2eb2451  nova-carne.jpg' | sha256sum -c -
+      - name: Salvar as fotos no repositório
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add novo-almoco.jpg novo-buffet.jpg nova-pizza.jpg nova-carne.jpg
+          if ! git diff --cached --quiet; then
+            git commit -m 'Adicionar fotos ilustrativas do site'
+            git push
+          fi
